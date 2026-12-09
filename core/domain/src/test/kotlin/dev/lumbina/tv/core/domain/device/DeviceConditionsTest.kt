@@ -1,5 +1,6 @@
 package dev.lumbina.tv.core.domain.device
 
+import dev.lumbina.tv.core.domain.access.AccessSettings
 import dev.lumbina.tv.core.domain.access.AdbState
 import dev.lumbina.tv.core.domain.access.LocalAccess
 import dev.lumbina.tv.core.domain.access.LocalAdb
@@ -11,6 +12,7 @@ import dev.lumbina.tv.core.domain.backdrop.ScreensaverSetup
 import dev.lumbina.tv.core.domain.health.HealResult
 import dev.lumbina.tv.core.domain.remote.KeyMap
 import dev.lumbina.tv.core.testing.FakeSecureSettings
+import dev.lumbina.tv.core.testing.FakeSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -75,6 +77,7 @@ class DeviceConditionsTest {
                 { HealResult.AlreadyRunning },
                 "p",
                 NotificationGrant.ByCommand("p/p.L"),
+                settings = FakeSettings(AccessSettings()),
             ),
             Screens(a11yScreen),
             FakeSecureSettings(canWrite = false),

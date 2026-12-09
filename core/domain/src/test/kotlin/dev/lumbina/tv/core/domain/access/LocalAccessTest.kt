@@ -86,10 +86,10 @@ class LocalAccessTest {
 
     @Test
     fun `the Wi-Fi debugging port is what the device says it listens on`() = runTest {
-        assertEquals(5555, FakeAdb(AdbState.Connected, output = "5555").wifiDebuggingPort())
-        assertEquals(5555, FakeAdb(AdbState.Connected, output = "5555\r\n").wifiDebuggingPort())
-        assertNull(FakeAdb(AdbState.Connected, output = "").wifiDebuggingPort())
-        assertNull(FakeAdb(AdbState.NotListening).wifiDebuggingPort())
+        assertEquals(5555, access(FakeAdb(AdbState.Connected, output = "5555")).wifiDebuggingPort())
+        assertEquals(5555, access(FakeAdb(AdbState.Connected, output = "5555\r\n")).wifiDebuggingPort())
+        assertNull(access(FakeAdb(AdbState.Connected, output = "")).wifiDebuggingPort())
+        assertNull(access(FakeAdb(AdbState.NotListening)).wifiDebuggingPort())
     }
 
     @Test

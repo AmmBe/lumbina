@@ -14,16 +14,15 @@ internal data class StoredAccessSettings(
     val wifiDebugging: Boolean = true,
 )
 
-internal fun StoredAccessSettings.toDomain() =
-    AccessSettings(
-        closeFromRecents,
-        openOnPowerOn,
-        setupCardHidden,
-        micApps,
-        setupReopened,
-        debuggingOffDismissed,
-        wifiDebugging,
-    )
+internal fun StoredAccessSettings.toDomain() = AccessSettings(
+    closeFromRecents,
+    openOnPowerOn,
+    setupCardHidden,
+    micApps,
+    setupReopened,
+    debuggingOffDismissed,
+    wifiDebugging,
+)
 
 internal fun AccessSettings.toStored() = StoredAccessSettings(
     closeFromRecents,

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.content.ComponentName
 import android.provider.Settings
+import dev.lumbina.tv.core.domain.access.AccessSettings
 import dev.lumbina.tv.core.domain.access.AdbState
 import dev.lumbina.tv.core.domain.access.LocalAccess
 import dev.lumbina.tv.core.domain.access.LocalAdb
@@ -11,6 +12,7 @@ import dev.lumbina.tv.core.domain.access.NotificationGrant
 import dev.lumbina.tv.core.domain.health.HealAccessibilityService
 import dev.lumbina.tv.core.testing.FakeHealLock
 import dev.lumbina.tv.core.testing.FakeSecureSettings
+import dev.lumbina.tv.core.testing.FakeSettings
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -56,9 +58,14 @@ class RecognizerSetupTest {
         val heal = HealAccessibilityService(settings, { true }, "x/.Y", FakeHealLock(), 0, 0)
         return RecognizerSetup(
             context,
-            LocalAccess(adb, settings, {
-                heal()
-            }, context.packageName, NotificationGrant.ByCommand("${context.packageName}/x.Listener")),
+            LocalAccess(
+                adb,
+                settings,
+                { heal() },
+                context.packageName,
+                NotificationGrant.ByCommand("${context.packageName}/x.Listener"),
+                settings = FakeSettings(AccessSettings()),
+            ),
         ) { _, _ -> }
     }
 

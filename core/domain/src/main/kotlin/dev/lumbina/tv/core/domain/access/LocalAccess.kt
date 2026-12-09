@@ -195,10 +195,9 @@ class LocalAccess(
     suspend fun ensureWifiDebugging(): Boolean = adb.shellQuietly(keepWifiDebugging()) != null
 
     /** One shell line with no [SHELL_AND_THEN] inside: the check and the fixing run as one command. */
-    private fun keepWifiDebugging() =
-        """[ "$(getprop $TCP_PERSIST_PROPERTY)" = $WIFI_ADB_PORT ] && """ +
-            """[ "$(getprop $TCP_PROPERTY)" = $WIFI_ADB_PORT ] || """ +
-            """(setprop $TCP_PERSIST_PROPERTY $WIFI_ADB_PORT && setprop $TCP_PROPERTY $WIFI_ADB_PORT)"""
+    private fun keepWifiDebugging() = """[ "$(getprop $TCP_PERSIST_PROPERTY)" = $WIFI_ADB_PORT ] && """ +
+        """[ "$(getprop $TCP_PROPERTY)" = $WIFI_ADB_PORT ] || """ +
+        """(setprop $TCP_PERSIST_PROPERTY $WIFI_ADB_PORT && setprop $TCP_PROPERTY $WIFI_ADB_PORT)"""
 
     val keepsService: Boolean get() = secureSettings.canWrite
 
