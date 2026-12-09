@@ -42,6 +42,7 @@ class LocalAccessTest {
         }
     }
 
+    @Suppress("LongParameterList") // mirrors LocalAccess's own constructor: one fake per port
     private fun access(
         adb: LocalAdb,
         settings: FakeSecureSettings = FakeSecureSettings(),
