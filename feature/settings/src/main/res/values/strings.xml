@@ -336,6 +336,10 @@
     <string name="access_connected">● Connected</string>
     <string name="access_connected_hint">Lumbina is connected</string>
     <string name="access_debugging_off">Not connected. In the developer settings, turn on “USB debugging” (under “Debugging”), then press “Connect”. No developer settings: in “About”, select the build number 7 times in a row.</string>
+    <string name="access_wifi_debugging">Wi-Fi debugging</string>
+    <string name="access_wifi_listening">Listens on port %1$d in the network</string>
+    <string name="access_wifi_connects">Turns on when the launcher connects to debugging</string>
+    <string name="access_wifi_off">Off: Lumbina leaves it to the system</string>
     <string name="access_not_listening">Debugging is on, but this device lets only a computer connect to it, so Lumbina can’t connect by itself. The same can be given from a computer: the commands are below.</string>
     <string name="access_from_computer">Commands for a computer…</string>
     <string name="access_failed">Debugging is on, but Lumbina could not connect. Press “Connect” again; if it keeps failing, the diagnostics report says why.</string>

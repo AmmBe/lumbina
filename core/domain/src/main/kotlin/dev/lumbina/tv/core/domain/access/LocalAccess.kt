@@ -4,6 +4,7 @@ import dev.lumbina.tv.core.domain.health.HealResult
 import dev.lumbina.tv.core.domain.health.SecureSettings
 import dev.lumbina.tv.core.domain.settings.SettingsRepository
 import java.io.InputStream
+import kotlinx.coroutines.flow.first
 
 /** How far Lumbina's own connection to the device's debugging gets. */
 enum class AdbState {
@@ -101,6 +102,11 @@ data class AccessSettings(
      * is seen on, and so off again later (the firmware's doing rather than the user's).
      */
     val debuggingOffDismissed: Boolean = false,
+    /**
+     * Keep Wi-Fi debugging on: the device listens for adb on the network (port 5555), so a computer
+     * connects without a cable. On by default; off leaves it to the system's own switch.
+     */
+    val wifiDebugging: Boolean = true,
 )
 
 typealias AccessSettingsRepository = SettingsRepository<AccessSettings>
@@ -123,6 +129,8 @@ class LocalAccess(
     private val notifications: NotificationGrant,
     /** Apps Lumbina carries for devices that lack a part of the system. */
     private val companions: List<CompanionApp> = emptyList(),
+    /** What the user decided about keeping Wi-Fi debugging on; read at every renewal. */
+    private val settings: AccessSettingsRepository,
 ) {
     suspend fun state(): AdbState = adb.state()
 
@@ -165,9 +173,32 @@ class LocalAccess(
         // Done at every opening of Lumbina, in one connection (each costs a handshake, slow on a Mi
         // Box): the log hears of it only when it fails. One failing doesn't stop the next.
         val ran = adb.shellQuietly(commands.joinToString(SHELL_AND_THEN)) != null
+        // Kept on over its own connection, as the user decided: what the firmware's own switch missed.
+        if (settings.settings.first().wifiDebugging) ensureWifiDebugging()
         if (ran || adb.state() == AdbState.Connected) companions.filter { it.wanted() }.forEach { it.install(adb) }
         return ran
     }
+
+    /**
+     * The port the device listens for adb on in the network, when it can say; null when not
+     * connected, or the property is not set (debugging open for a cable only, or Android 11's
+     * wireless debugging paired with a code).
+     */
+    suspend fun wifiDebuggingPort(): Int? =
+        adb.shellQuietly("getprop $TCP_PROPERTY")?.trim()?.toIntOrNull()?.takeIf { it > 0 }
+
+    /**
+     * Keeps Wi-Fi debugging on: the two properties are what makes the device listen for adb on the
+     * network, now and at every boot. Reads them first and writes only when something is missing,
+     * so a device already listening is left alone; the firmware's own switch may have been reset.
+     */
+    suspend fun ensureWifiDebugging(): Boolean = adb.shellQuietly(keepWifiDebugging()) != null
+
+    /** One shell line with no [SHELL_AND_THEN] inside: the check and the fixing run as one command. */
+    private fun keepWifiDebugging() =
+        """[ "$(getprop $TCP_PERSIST_PROPERTY)" = $WIFI_ADB_PORT ] && """ +
+            """[ "$(getprop $TCP_PROPERTY)" = $WIFI_ADB_PORT ] || """ +
+            """(setprop $TCP_PERSIST_PROPERTY $WIFI_ADB_PORT && setprop $TCP_PROPERTY $WIFI_ADB_PORT)"""
 
     val keepsService: Boolean get() = secureSettings.canWrite
 
@@ -260,6 +291,15 @@ interface SetupScreens {
 }
 
 private const val WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
+
+/** The port the device listens for Wi-Fi debugging on; the firmware's own default on the projector. */
+private const val WIFI_ADB_PORT = "5555"
+
+/** What adbd reads at every start: the network port it listens on now. */
+private const val TCP_PROPERTY = "service.adb.tcp.port"
+
+/** What adbd reads at boot: the network port that survives a restart. */
+private const val TCP_PERSIST_PROPERTY = "persist.adb.tcp.port"
 
 /** Commands in one shell, each run whatever the one before gave. */
 internal const val SHELL_AND_THEN = " ; "

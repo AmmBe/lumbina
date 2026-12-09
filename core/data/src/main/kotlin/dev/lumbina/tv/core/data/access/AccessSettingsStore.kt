@@ -11,10 +11,19 @@ internal data class StoredAccessSettings(
     val micApps: Map<String, Boolean> = emptyMap(),
     val setupReopened: Boolean = false,
     val debuggingOffDismissed: Boolean = false,
+    val wifiDebugging: Boolean = true,
 )
 
 internal fun StoredAccessSettings.toDomain() =
-    AccessSettings(closeFromRecents, openOnPowerOn, setupCardHidden, micApps, setupReopened, debuggingOffDismissed)
+    AccessSettings(
+        closeFromRecents,
+        openOnPowerOn,
+        setupCardHidden,
+        micApps,
+        setupReopened,
+        debuggingOffDismissed,
+        wifiDebugging,
+    )
 
 internal fun AccessSettings.toStored() = StoredAccessSettings(
     closeFromRecents,
@@ -23,4 +32,5 @@ internal fun AccessSettings.toStored() = StoredAccessSettings(
     micApps,
     setupReopened,
     debuggingOffDismissed,
+    wifiDebugging,
 )

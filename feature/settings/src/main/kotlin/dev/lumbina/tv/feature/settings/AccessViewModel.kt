@@ -22,6 +22,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -40,6 +41,8 @@ data class AccessState(
     val tried: SetupResult? = null,
     /** The apps asked about so far; null where the device needs no such thing. */
     val micApps: List<MicApp>? = null,
+    /** The port the device listens for adb on in the network; null while not connected or unknown. */
+    val wifiPort: Int? = null,
 )
 
 /** An app that records the microphone itself, and whether the user lets it hear the remote. */
@@ -52,6 +55,8 @@ interface AccessCommands {
     fun connect()
 
     fun toggleKeepService()
+
+    fun toggleWifiDebugging()
 
     fun grantUsageStats()
 
@@ -85,12 +90,17 @@ class AccessViewModel @Inject constructor(
 
     /** Debugging and grants change from outside, with no callback: re-read now and then or after a change. */
     private val device = flow {
-        emit(Device(null, access.keepsService, usage.granted()))
+        emit(Device(null, access.keepsService, usage.granted(), null))
         while (true) {
-            emit(Device(access.state(), access.keepsService, usage.granted()))
+            val adb = access.state()
+            // The port is asked of the device only while connected: without the connection there is no shell.
+            emit(Device(adb, access.keepsService, usage.granted(), adb.wifiPort()))
             withTimeoutOrNull(REFRESH_MILLIS) { refresh.receive() }
         }
     }.flowOn(Dispatchers.IO)
+
+    private suspend fun AdbState?.wifiPort(): Int? =
+        if (this == AdbState.Connected) access.wifiDebuggingPort() else null
 
     private val micInjection = profile.feedsMicToApps
 
@@ -103,7 +113,16 @@ class AccessViewModel @Inject constructor(
                 .map { (app, allowed) -> MicApp(app, names[app] ?: app, allowed) }
                 .sortedBy { it.label }
                 .takeIf { micInjection }
-            AccessState(device.adb, device.keepsService, device.usageGranted, set, busy, tried, micApps)
+            AccessState(
+                device.adb,
+                device.keepsService,
+                device.usageGranted,
+                set,
+                busy,
+                tried,
+                micApps,
+                device.wifiPort,
+            )
         }.stateIn(viewModelScope, WhileUiSubscribed, null)
 
     override fun openDeveloperSettings() {
@@ -132,6 +151,16 @@ class AccessViewModel @Inject constructor(
         }
     }
 
+    override fun toggleWifiDebugging() {
+        viewModelScope.launch {
+            val on = settings.settings.first().wifiDebugging
+            settings.update { it.copy(wifiDebugging = !on) }
+            // On now with the device already listening: make it so now, not at the next opening.
+            if (on && access.state() == AdbState.Connected) access.ensureWifiDebugging()
+            refresh.trySend(Unit)
+        }
+    }
+
     override fun grantUsageStats() {
         viewModelScope.launch {
             access.grantUsageStats()
@@ -151,7 +180,12 @@ class AccessViewModel @Inject constructor(
         viewModelScope.launch { settings.update { it.withoutMicApp(app.packageName) } }
     }
 
-    private data class Device(val adb: AdbState?, val keepsService: Boolean, val usageGranted: Boolean)
+    private data class Device(
+        val adb: AdbState?,
+        val keepsService: Boolean,
+        val usageGranted: Boolean,
+        val wifiPort: Int?,
+    )
 
     private companion object {
         const val REFRESH_MILLIS = 10_000L

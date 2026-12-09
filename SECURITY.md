@@ -56,6 +56,8 @@ Optional. You turn on USB debugging and allow Lumbina's key on the TV. Lumbina t
 the device's adb on the loopback address and:
 
 - keeps its service on (the WRITE_SECURE_SETTINGS grant above);
+- keeps Wi-Fi debugging on — the properties that make the device listen for adb on the network —
+  while you kept it on in Debugging; off there leaves it to the system;
 - grants itself usage access, notification access and `RECORD_AUDIO`;
 - sets the system speech recognizer;
 - stops an app you close from "Recent apps";

@@ -5,9 +5,11 @@ import dev.lumbina.tv.core.domain.health.HealResult
 import dev.lumbina.tv.core.testing.FakeHealLock
 import dev.lumbina.tv.core.testing.FakeNotificationListeners
 import dev.lumbina.tv.core.testing.FakeSecureSettings
+import dev.lumbina.tv.core.testing.FakeSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -46,6 +48,9 @@ class LocalAccessTest {
         companions: List<CompanionApp> = emptyList(),
         onHealed: (HealResult) -> Unit = {},
         notifications: NotificationGrant = NotificationGrant.ByCommand(LISTENER),
+        // Wi-Fi keep-on off by default here: most tests pin the command lists exactly, and the
+        // Wi-Fi tests turn it on themselves.
+        accessSettings: FakeSettings<AccessSettings> = FakeSettings(AccessSettings(wifiDebugging = false)),
     ) = LocalAccess(
         adb,
         settings,
@@ -54,7 +59,38 @@ class LocalAccessTest {
         "dev.lumbina.tv",
         notifications,
         companions,
+        accessSettings,
     )
+
+    @Test
+    fun `renewing keeps Wi-Fi debugging on only as the user decided`() = runTest {
+        val on = FakeAdb(AdbState.Connected)
+        assertTrue(access(on, accessSettings = FakeSettings(AccessSettings())).renew())
+        // One line: reads the two properties and sets them only when something is missing.
+        assertEquals(
+            listOf(
+                "[ \"\$(getprop persist.adb.tcp.port)\" = 5555 ] && " +
+                    "[ \"\$(getprop service.adb.tcp.port)\" = 5555 ] || " +
+                    "(setprop persist.adb.tcp.port 5555 && setprop service.adb.tcp.port 5555)",
+            ),
+            on.commands.filter { it.contains("setprop") },
+        )
+    }
+
+    @Test
+    fun `Wi-Fi debugging off leaves the device's properties alone`() = runTest {
+        val adb = FakeAdb(AdbState.Connected)
+        assertTrue(access(adb, accessSettings = FakeSettings(AccessSettings(wifiDebugging = false))).renew())
+        assertTrue(adb.commands.none { it.contains("setprop") })
+    }
+
+    @Test
+    fun `the Wi-Fi debugging port is what the device says it listens on`() = runTest {
+        assertEquals(5555, FakeAdb(AdbState.Connected, output = "5555").wifiDebuggingPort())
+        assertEquals(5555, FakeAdb(AdbState.Connected, output = "5555\r\n").wifiDebuggingPort())
+        assertNull(FakeAdb(AdbState.Connected, output = "").wifiDebuggingPort())
+        assertNull(FakeAdb(AdbState.NotListening).wifiDebuggingPort())
+    }
 
     @Test
     fun `connecting grants what Lumbina needs`() = runTest {

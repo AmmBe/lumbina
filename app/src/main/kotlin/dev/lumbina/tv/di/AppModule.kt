@@ -13,6 +13,7 @@ import dev.lumbina.tv.core.common.LumbinaComponents
 import dev.lumbina.tv.core.common.LumbinaLog
 import dev.lumbina.tv.core.common.OUR_ACCESSIBILITY_SERVICE
 import dev.lumbina.tv.core.common.OUR_SCREENSAVER
+import dev.lumbina.tv.core.domain.access.AccessSettingsRepository
 import dev.lumbina.tv.core.domain.access.CompanionApp
 import dev.lumbina.tv.core.domain.access.LocalAccess
 import dev.lumbina.tv.core.domain.access.LocalAdb
@@ -73,6 +74,7 @@ object AppModule {
         listeners: NotificationListeners,
         heal: HealAccessibilityService,
         companions: Set<@JvmSuppressWildcards CompanionApp>,
+        settings: AccessSettingsRepository,
         log: LumbinaLog,
         @ApplicationContext context: Context,
     ): LocalAccess = LocalAccess(
@@ -82,6 +84,7 @@ object AppModule {
         context.packageName,
         notificationGrant(ComponentName(context.packageName, LumbinaComponents.NOTIFICATION_LISTENER), listeners),
         companions.toList(),
+        settings,
     )
 
     /** Below Android 8.1 `cmd notification` has no commands: there the listener goes into the setting. */

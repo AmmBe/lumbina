@@ -346,6 +346,10 @@
     <string name="access_connected">● Подключено</string>
     <string name="access_connected_hint">Lumbina подключена</string>
     <string name="access_debugging_off">Не подключено. В настройках разработчика включите «USB debugging» (раздел «Debugging») и нажмите «Подключить». Если настроек разработчика нет, в «Об устройстве» выберите номер сборки 7 раз подряд.</string>
+    <string name="access_wifi_debugging">Wi-Fi отладка</string>
+    <string name="access_wifi_listening">Слушает порт %1$d в сети</string>
+    <string name="access_wifi_connects">Включается при подключении к отладке</string>
+    <string name="access_wifi_off">Выключено: Lumbina оставляет её системе</string>
     <string name="access_not_listening">Отладка включена, но это устройство пускает к ней только компьютер, поэтому Lumbina не может подключиться сама. То же самое можно выдать с компьютера, команды ниже.</string>
     <string name="access_from_computer">Команды для компьютера…</string>
     <string name="access_failed">Отладка включена, но Lumbina не смогла подключиться. Нажмите «Подключить» ещё раз; если не выходит, причина есть в отчёте диагностики.</string>

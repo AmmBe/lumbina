@@ -155,6 +155,19 @@ private fun LazyListScope.connection(
             modifier = Modifier.focusRequester(top),
         )
     }
+    item(key = "wifi-debugging") {
+        val hint = when {
+            !state.settings.wifiDebugging -> stringResource(R.string.access_wifi_off)
+            state.wifiPort != null -> stringResource(R.string.access_wifi_listening, state.wifiPort)
+            else -> stringResource(R.string.access_wifi_connects)
+        }
+        SwitchRow(
+            title = stringResource(R.string.access_wifi_debugging),
+            hint = hint,
+            checked = state.settings.wifiDebugging,
+            onClick = commands::toggleWifiDebugging,
+        )
+    }
     when {
         connected || state.adb == null -> Unit
 
