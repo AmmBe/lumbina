@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
  * else the device's own. The callback needs no permission; the devices come with it and the state
  * is read again.
  */
-internal class AndroidAudioOutputDetector @Inject constructor(@ApplicationContext private val context: Context) :
+internal class AndroidAudioOutputDetector @Inject constructor(@ApplicationContext context: Context) :
     AudioOutputDetector {
 
     private val audio = context.getSystemService(AudioManager::class.java)
