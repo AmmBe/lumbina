@@ -118,8 +118,8 @@ private fun BalanceSlider(
             keys = stringResource(R.string.sound_slider_keys),
             onKey = { pressed ->
                 when (pressed) {
-                    Key.DirectionLeft -> onBalance(valueAt(stepFor(value) - 1))
-                    Key.DirectionRight -> onBalance(valueAt(stepFor(value) + 1))
+                    Key.DirectionLeft -> onBalance(valueAt((stepFor(value) - 1).coerceIn(0, STEP_COUNT - 1)))
+                    Key.DirectionRight -> onBalance(valueAt((stepFor(value) + 1).coerceIn(0, STEP_COUNT - 1)))
                     Key.DirectionCenter, Key.Enter -> onDone()
                     else -> Unit
                 }
@@ -134,9 +134,12 @@ private fun BalanceSlider(
 @Composable
 private fun balanceName(value: Float): String = when {
     value == 0f -> stringResource(R.string.balance_center)
-    value < 0f -> stringResource(R.string.balance_left, (-value / STEP_SIZE).roundToInt())
-    else -> stringResource(R.string.balance_right, (value / STEP_SIZE).roundToInt())
+    value < 0f -> stringResource(R.string.balance_left, percentOf(-value))
+    else -> stringResource(R.string.balance_right, percentOf(value))
 }
+
+/** How many percents the distance is: a step is a tenth of the way, so ten percents. */
+private fun percentOf(distance: Float): Int = (distance / STEP_SIZE).roundToInt().coerceIn(0, CENTER_STEP) * 10
 
 /** Where [value] sits on the steps: the step it is at, kept within them. */
 private fun stepFor(value: Float): Int = ((value + STEP_SIZE) / STEP_SIZE).roundToInt().coerceIn(0, STEP_COUNT - 1)
