@@ -531,4 +531,18 @@
     <string name="media_delete_title">Delete from this device?</string>
     <string name="media_on_all_apps">“All apps”</string>
     <string name="media_on_input">an input’s tile</string>
+    <string name="settings_sound">Sound</string>
+    <string name="sound_note">The balance is put on the output that sounds now, Bluetooth included.</string>
+    <string name="sound_active">Sounds now</string>
+    <string name="sound_output_bluetooth">Bluetooth speaker</string>
+    <string name="sound_output_speaker">The device’s speakers</string>
+    <string name="sound_balance_bluetooth">Bluetooth balance</string>
+    <string name="sound_balance_speaker">Speakers balance</string>
+    <string name="sound_slider_note">It is on the device at once</string>
+    <string name="sound_slider_keys">◀ ▶ change · OK close</string>
+    <string name="balance_center">Centred</string>
+    <string name="balance_left">Left %1$d%%</string>
+    <string name="balance_right">Right %1$d%%</string>
+    <string name="sound_permission">Allow writing system settings</string>
+    <string name="sound_permission_hint">The balance is the device’s own, and writing it needs this permission</string>
 </resources>

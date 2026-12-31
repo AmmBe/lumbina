@@ -53,6 +53,8 @@ internal fun SettingsPageContent(page: SettingsPage, onPreviewScreensaver: () ->
 
         SettingsPage.State -> StatePage(openAccess)
 
+        SettingsPage.Sound -> SoundPage()
+
         SettingsPage.About -> AboutPage()
 
         SettingsPage.Access -> AccessPage()
@@ -230,6 +232,17 @@ private fun StatePage(
         onNotificationAccess = { if (!viewModel.openNotificationAccess()) openAccess?.invoke() },
         onUsageAccess = { if (!viewModel.openUsageAccess()) openAccess?.invoke() },
     )
+}
+
+@Composable
+private fun SoundPage(viewModel: SoundSettingsViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    // Also back from the system's settings, where the grant can be given.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose {}
+    }
+    SoundPanel(state = state, onBalance = viewModel::setBalance, onPermission = viewModel::openPermission)
 }
 
 @Composable

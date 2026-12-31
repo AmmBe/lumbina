@@ -15,6 +15,7 @@ import dagger.hilt.android.HiltAndroidApp
 import dev.lumbina.tv.core.common.LumbinaActions
 import dev.lumbina.tv.core.common.LumbinaLog
 import dev.lumbina.tv.core.common.currentProcessName
+import dev.lumbina.tv.core.domain.audio.AudioBalanceWatcher
 import dev.lumbina.tv.core.domain.device.DeviceProfile
 import dev.lumbina.tv.core.domain.health.HealAccessibilityService
 import dev.lumbina.tv.core.domain.health.HealResult
@@ -38,6 +39,8 @@ class LumbinaApplication :
 
     @Inject lateinit var log: LumbinaLog
 
+    @Inject lateinit var audioBalance: AudioBalanceWatcher
+
     @Inject lateinit var profile: DeviceProfile
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -47,6 +50,10 @@ class LumbinaApplication :
     override fun onCreate() {
         super.onCreate()
         log.log("app", "process started: ${currentProcessName() ?: "?"}")
+        // The process that stays alive puts the balance of the output that sounds on the device;
+        // a build may prefix the process names, so the suffix is what is compared.
+        val process = currentProcessName().orEmpty()
+        if (process.endsWith("ui") || process.endsWith("remote")) audioBalance.start(scope)
         followOwnLanguage()
         HealJob.ensureScheduled(this)
         HealJob.checkSoon(this)

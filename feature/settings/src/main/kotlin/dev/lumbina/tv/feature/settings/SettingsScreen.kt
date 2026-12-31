@@ -88,6 +88,7 @@ enum class SettingsPage(val title: Int, val icon: Int) {
     About(R.string.page_about, R.drawable.ic_page_about),
     Access(R.string.page_access, R.drawable.ic_page_access),
     State(R.string.page_state, R.drawable.ic_page_state),
+    Sound(R.string.settings_sound, R.drawable.ic_page_sound),
 }
 
 /** The root's rows in their groups, a thin line between two: the home screen, the look, input, sleep, the system. */
@@ -96,7 +97,7 @@ private enum class RootGroup(val pages: List<SettingsPage>) {
     Look(listOf(SettingsPage.Wallpaper, SettingsPage.Media, SettingsPage.Look)),
     Input(listOf(SettingsPage.HomeKey, SettingsPage.Voice, SettingsPage.Phone)),
     Sleep(listOf(SettingsPage.Sleep)),
-    System(listOf(SettingsPage.Access, SettingsPage.State, SettingsPage.About)),
+    System(listOf(SettingsPage.Access, SettingsPage.State, SettingsPage.Sound, SettingsPage.About)),
 }
 
 /**

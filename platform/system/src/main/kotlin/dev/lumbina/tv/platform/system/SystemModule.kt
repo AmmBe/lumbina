@@ -11,6 +11,8 @@ import dev.lumbina.tv.core.domain.access.SetupScreens
 import dev.lumbina.tv.core.domain.access.UsageAccess
 import dev.lumbina.tv.core.domain.app.AppLauncher
 import dev.lumbina.tv.core.domain.app.AppSystemActions
+import dev.lumbina.tv.core.domain.audio.AudioOutputDetector
+import dev.lumbina.tv.core.domain.audio.MasterBalance
 import dev.lumbina.tv.core.domain.backdrop.ScreensaverSetup
 import dev.lumbina.tv.core.domain.device.DeviceFingerprint
 import dev.lumbina.tv.core.domain.device.PackageStates
@@ -96,4 +98,8 @@ internal interface SystemModule {
     @Binds fun mediaSessions(impl: AndroidMediaSessions): MediaSessions
 
     @Binds fun appLanguage(impl: AndroidAppLanguage): AppLanguage
+
+    @Binds fun audioOutputDetector(impl: AndroidAudioOutputDetector): AudioOutputDetector
+
+    @Binds fun masterBalance(impl: AndroidMasterBalance): MasterBalance
 }

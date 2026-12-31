@@ -11,6 +11,10 @@
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+    <!-- The balance the settings set is the device's own master balance; the grant comes from a person. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
 
     <queries>
         <!-- The apps that open YouTube links (AndroidYouTubeApps tells them from browsers). -->

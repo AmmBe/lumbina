@@ -549,4 +549,18 @@
     <string name="media_delete_title">Удалить с устройства?</string>
     <string name="media_on_all_apps">«Все приложения»</string>
     <string name="media_on_input">плитка входа</string>
+    <string name="settings_sound">Звук</string>
+    <string name="sound_note">Баланс ставится на выход, который звучит сейчас, в том числе Bluetooth.</string>
+    <string name="sound_active">Сейчас звучит</string>
+    <string name="sound_output_bluetooth">Bluetooth-колонка</string>
+    <string name="sound_output_speaker">Динамики устройства</string>
+    <string name="sound_balance_bluetooth">Баланс Bluetooth</string>
+    <string name="sound_balance_speaker">Баланс динамиков</string>
+    <string name="sound_slider_note">Сразу ставится на устройство</string>
+    <string name="sound_slider_keys">◀ ▶ менять · OK закрыть</string>
+    <string name="balance_center">По центру</string>
+    <string name="balance_left">Налево %1$d%%</string>
+    <string name="balance_right">Направо %1$d%%</string>
+    <string name="sound_permission">Разрешить запись системных настроек</string>
+    <string name="sound_permission_hint">Баланс — системный, для его записи нужно это разрешение</string>
 </resources>

@@ -22,6 +22,8 @@ import dev.lumbina.tv.core.domain.access.AccessSettings
 import dev.lumbina.tv.core.domain.access.AccessSettingsRepository
 import dev.lumbina.tv.core.domain.app.LaunchHistory
 import dev.lumbina.tv.core.domain.app.RecentAppsRepository
+import dev.lumbina.tv.core.domain.audio.AudioBalanceRepository
+import dev.lumbina.tv.core.domain.audio.AudioBalanceSettings
 import dev.lumbina.tv.core.domain.backdrop.MediaArrival
 import dev.lumbina.tv.core.domain.backdrop.MediaArrivalRepository
 import dev.lumbina.tv.core.domain.backdrop.MediaMarks
@@ -230,6 +232,17 @@ internal object DataModule {
         StoredInputSettings(),
         StoredInputSettings::toDomain,
         InputSettings::toStored,
+    )
+
+    /** Multi-process: set in the settings, put on the device by every process that stays alive. */
+    @Provides
+    @Singleton
+    fun audioBalance(@ApplicationContext context: Context): AudioBalanceRepository = context.settings(
+        "audio_balance",
+        StoredAudioBalance(),
+        StoredAudioBalance::toDomain,
+        AudioBalanceSettings::toStored,
+        multiProcess = true,
     )
 
     /** Multi-process: apps are opened from the UI and from the service process (voice, the switcher). */
