@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import dev.lumbina.tv.core.domain.audio.AudioOutput
 import dev.lumbina.tv.core.domain.audio.forOutput
@@ -119,6 +120,7 @@ private fun BalanceSlider(
             usual = CENTER_STEP,
             count = STEP_COUNT,
             keys = stringResource(R.string.sound_slider_keys),
+            barWidth = 16.dp,
             onKey = { pressed ->
                 when (pressed) {
                     Key.DirectionLeft -> onBalance(valueAt((stepFor(value) - 1).coerceIn(0, STEP_COUNT - 1)))

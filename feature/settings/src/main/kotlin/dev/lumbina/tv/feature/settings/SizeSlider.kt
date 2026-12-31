@@ -35,6 +35,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -145,6 +146,7 @@ internal fun SliderCard(
     keys: String,
     onKey: (Key) -> Unit,
     modifier: Modifier = Modifier,
+    barWidth: Dp = 44.dp,
 ) {
     val focus = remember { FocusRequester() }
     // Opened by OK: the press still down is not the one that closes the slider.
@@ -191,7 +193,7 @@ internal fun SliderCard(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.padding(top = 8.dp),
                     ) {
-                        Box(Modifier.width(44.dp).height(8.dp).background(color, PillShape))
+                        Box(Modifier.width(barWidth).height(8.dp).background(color, PillShape))
                         Box(Modifier.size(4.dp).background(dot, CircleShape))
                     }
                 }
