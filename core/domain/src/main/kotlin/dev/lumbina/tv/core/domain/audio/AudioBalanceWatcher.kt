@@ -20,7 +20,7 @@ class AudioBalanceWatcher @Inject constructor(
 ) {
     fun start(scope: CoroutineScope) {
         scope.launch {
-            combine(settings, detector.active) { setting, output -> setting.forOutput(output) }
+            combine(settings.settings, detector.active) { setting, output -> setting.forOutput(output) }
                 .distinctUntilChanged()
                 .collect { balance.write(it) }
         }

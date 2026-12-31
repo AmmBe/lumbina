@@ -1,6 +1,7 @@
 // Panels take a page's view model only as its command interface (e.g. HomeSettingsCommands);
-// one small function per settings page.
-@file:Suppress("ViewModelForwarding", "TooManyFunctions")
+// one small function per settings page. The dispatch grows a branch per page, so its complexity
+// is not a signal here.
+@file:Suppress("ViewModelForwarding", "TooManyFunctions", "CyclomaticComplexMethod")
 
 package dev.lumbina.tv.feature.settings
 

@@ -70,33 +70,12 @@ fun SoundPanel(
         }
     }
     adjusting?.let { output ->
-        LumbinaPopup(alignment = Alignment.BottomCenter, onDismissRequest = { adjusting = null }) {
-            val title = stringResource(
-                if (output == AudioOutput.Bluetooth) {
-                    R.string.sound_balance_bluetooth
-                } else {
-                    R.string.sound_balance_speaker
-                },
-            )
-            val now = state.settings.forOutput(output)
-            SliderCard(
-                title = title,
-                note = stringResource(R.string.sound_slider_note),
-                value = balanceName(now),
-                at = stepFor(now),
-                usual = CENTER_STEP,
-                count = STEP_COUNT,
-                keys = stringResource(R.string.sound_slider_keys),
-                onKey = { pressed ->
-                    when (pressed) {
-                        Key.DirectionLeft -> onBalance(output, valueAt(stepFor(now) - 1))
-                        Key.DirectionRight -> onBalance(output, valueAt(stepFor(now) + 1))
-                        Key.DirectionCenter, Key.Enter -> adjusting = null
-                        else -> Unit
-                    }
-                },
-            )
-        }
+        BalanceSlider(
+            output = output,
+            value = state.settings.forOutput(output),
+            onBalance = { onBalance(output, it) },
+            onDone = { adjusting = null },
+        )
     }
 }
 
@@ -109,6 +88,44 @@ private fun BalanceRow(title: String, value: Float, onOpen: () -> Unit, modifier
         supportingContent = { Text(balanceName(value)) },
         modifier = modifier,
     )
+}
+
+/** The open card: the balance in words, its steps, ◀ ▶ to change, OK to close. */
+@Composable
+private fun BalanceSlider(
+    output: AudioOutput,
+    value: Float,
+    onBalance: (Float) -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LumbinaPopup(alignment = Alignment.BottomCenter, onDismissRequest = onDone) {
+        val title = stringResource(
+            if (output == AudioOutput.Bluetooth) {
+                R.string.sound_balance_bluetooth
+            } else {
+                R.string.sound_balance_speaker
+            },
+        )
+        SliderCard(
+            title = title,
+            note = stringResource(R.string.sound_slider_note),
+            value = balanceName(value),
+            at = stepFor(value),
+            usual = CENTER_STEP,
+            count = STEP_COUNT,
+            keys = stringResource(R.string.sound_slider_keys),
+            onKey = { pressed ->
+                when (pressed) {
+                    Key.DirectionLeft -> onBalance(valueAt(stepFor(value) - 1))
+                    Key.DirectionRight -> onBalance(valueAt(stepFor(value) + 1))
+                    Key.DirectionCenter, Key.Enter -> onDone()
+                    else -> Unit
+                }
+            },
+            modifier = modifier,
+        )
+    }
 }
 
 /** The balance in words: centred, or how far to one side in percents. */
