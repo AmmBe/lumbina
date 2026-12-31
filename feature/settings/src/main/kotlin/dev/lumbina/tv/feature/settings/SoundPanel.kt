@@ -25,6 +25,9 @@ private const val CENTER_STEP = 10
 /** One step of the balance: a tenth of the way from one side to the other. */
 private const val STEP_SIZE = 0.1f
 
+/** Percents in one step of the balance: a tenth of the way, so ten percents. */
+private const val STEP_PERCENT = 10
+
 /**
  * The balance for the output that sounds now, Bluetooth included. Each row opens a card (◀ ▶ step,
  * OK close) and the step is on the device at once; the grant row shows only while the WRITE_SETTINGS
@@ -139,7 +142,8 @@ private fun balanceName(value: Float): String = when {
 }
 
 /** How many percents the distance is: a step is a tenth of the way, so ten percents. */
-private fun percentOf(distance: Float): Int = (distance / STEP_SIZE).roundToInt().coerceIn(0, CENTER_STEP) * 10
+private fun percentOf(distance: Float): Int =
+    (distance / STEP_SIZE).roundToInt().coerceIn(0, CENTER_STEP) * STEP_PERCENT
 
 /** Where [value] sits on the steps: the step it is at, kept within them. */
 private fun stepFor(value: Float): Int = ((value + STEP_SIZE) / STEP_SIZE).roundToInt().coerceIn(0, STEP_COUNT - 1)
