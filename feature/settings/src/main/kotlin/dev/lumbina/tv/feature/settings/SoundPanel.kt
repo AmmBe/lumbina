@@ -1,6 +1,7 @@
 package dev.lumbina.tv.feature.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -129,6 +130,7 @@ private fun BalanceSlider(
 }
 
 /** The balance in words: centred, or how far to one side in percents. */
+@ReadOnlyComposable
 @Composable
 private fun balanceName(value: Float): String = when {
     value == 0f -> stringResource(R.string.balance_center)
@@ -137,8 +139,7 @@ private fun balanceName(value: Float): String = when {
 }
 
 /** Where [value] sits on the steps: the step it is at, kept within them. */
-private fun stepFor(value: Float): Int =
-    ((value + STEP_SIZE) / STEP_SIZE).roundToInt().coerceIn(0, STEP_COUNT - 1)
+private fun stepFor(value: Float): Int = ((value + STEP_SIZE) / STEP_SIZE).roundToInt().coerceIn(0, STEP_COUNT - 1)
 
 /** The balance of the [index]-th step. */
 private fun valueAt(index: Int): Float = (index - CENTER_STEP) * STEP_SIZE

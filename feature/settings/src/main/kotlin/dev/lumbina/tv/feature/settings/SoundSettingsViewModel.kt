@@ -11,7 +11,6 @@ import dev.lumbina.tv.core.domain.audio.MasterBalance
 import dev.lumbina.tv.core.ui.WhileUiSubscribed
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -20,16 +19,12 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class SoundSettingsViewModel @Inject constructor(
     private val settings: AudioBalanceRepository,
-    private val detector: AudioOutputDetector,
+    detector: AudioOutputDetector,
     private val balance: MasterBalance,
 ) : ViewModel() {
 
     /** The balances as set, the output that sounds now, and whether the grant for writing is given. */
-    data class SoundState(
-        val settings: AudioBalanceSettings,
-        val active: AudioOutput,
-        val canWrite: Boolean,
-    )
+    data class SoundState(val settings: AudioBalanceSettings, val active: AudioOutput, val canWrite: Boolean)
 
     // Bumped when the page comes back, so the grant's state is read again.
     private val resumed = MutableStateFlow(0)

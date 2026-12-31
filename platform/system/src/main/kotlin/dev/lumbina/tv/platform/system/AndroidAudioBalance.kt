@@ -20,14 +20,13 @@ import kotlinx.coroutines.flow.StateFlow
  * else the device's own. The callback needs no permission; the devices come with it and the state
  * is read again.
  */
-internal class AndroidAudioOutputDetector @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : AudioOutputDetector {
+internal class AndroidAudioOutputDetector @Inject constructor(@ApplicationContext private val context: Context) :
+    AudioOutputDetector {
 
     private val audio = context.getSystemService(AudioManager::class.java)
 
-    private val active = MutableStateFlow(detect())
-    override val active: StateFlow<AudioOutput> = active
+    private val outputs = MutableStateFlow(detect())
+    override val active: StateFlow<AudioOutput> = outputs
 
     init {
         audio?.registerAudioDeviceCallback(
@@ -40,7 +39,7 @@ internal class AndroidAudioOutputDetector @Inject constructor(
     }
 
     private fun read() {
-        active.value = detect()
+        outputs.value = detect()
     }
 
     private fun detect(): AudioOutput = runCatching {
@@ -57,9 +56,8 @@ internal class AndroidAudioOutputDetector @Inject constructor(
  * The device's own master balance — what AudioService applies to every output. Writing it needs the
  * WRITE_SETTINGS grant, which a person gives on the system's own screen.
  */
-internal class AndroidMasterBalance @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : MasterBalance {
+internal class AndroidMasterBalance @Inject constructor(@ApplicationContext private val context: Context) :
+    MasterBalance {
 
     override val canWrite: Boolean get() = Settings.System.canWrite(context)
 
