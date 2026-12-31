@@ -146,7 +146,7 @@ private fun percentOf(distance: Float): Int =
     (distance / STEP_SIZE).roundToInt().coerceIn(0, CENTER_STEP) * STEP_PERCENT
 
 /** Where [value] sits on the steps: the step it is at, kept within them. */
-private fun stepFor(value: Float): Int = ((value + STEP_SIZE) / STEP_SIZE).roundToInt().coerceIn(0, STEP_COUNT - 1)
+private fun stepFor(value: Float): Int = (value / STEP_SIZE).roundToInt().plus(CENTER_STEP).coerceIn(0, STEP_COUNT - 1)
 
 /** The balance of the [index]-th step. */
 private fun valueAt(index: Int): Float = (index - CENTER_STEP) * STEP_SIZE
