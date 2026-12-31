@@ -1,5 +1,7 @@
 package dev.lumbina.tv.feature.settings
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -23,11 +25,8 @@ private const val STEP_COUNT = 21
 /** The step where the balance is centred. */
 private const val CENTER_STEP = 10
 
-/** One step of the balance: a tenth of the way from one side to the other. */
-private const val STEP_SIZE = 0.1f
-
-/** Percents in one step of the balance: a tenth of the way, so ten percents. */
-private const val STEP_PERCENT = 10
+/** One step of the balance: one percent of the way from one side to the other. */
+private const val STEP_SIZE = 0.01f
 
 /**
  * The balance for the output that sounds now, Bluetooth included. Each row opens a card (◀ ▶ step,
@@ -104,33 +103,35 @@ private fun BalanceSlider(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LumbinaPopup(alignment = Alignment.BottomCenter, onDismissRequest = onDone) {
-        val title = stringResource(
-            if (output == AudioOutput.Bluetooth) {
-                R.string.sound_balance_bluetooth
-            } else {
-                R.string.sound_balance_speaker
-            },
-        )
-        SliderCard(
-            title = title,
-            note = stringResource(R.string.sound_slider_note),
-            value = balanceName(value),
-            at = stepFor(value),
-            usual = CENTER_STEP,
-            count = STEP_COUNT,
-            keys = stringResource(R.string.sound_slider_keys),
-            barWidth = 16.dp,
-            onKey = { pressed ->
-                when (pressed) {
-                    Key.DirectionLeft -> onBalance(valueAt((stepFor(value) - 1).coerceIn(0, STEP_COUNT - 1)))
-                    Key.DirectionRight -> onBalance(valueAt((stepFor(value) + 1).coerceIn(0, STEP_COUNT - 1)))
-                    Key.DirectionCenter, Key.Enter -> onDone()
-                    else -> Unit
-                }
-            },
-            modifier = modifier,
-        )
+    LumbinaPopup(onDismissRequest = onDone) {
+        // Fills the screen so the card sits in its middle, wherever the panel is laid out.
+        Box(modifier.fillMaxSize(), Alignment.Center) {
+            val title = stringResource(
+                if (output == AudioOutput.Bluetooth) {
+                    R.string.sound_balance_bluetooth
+                } else {
+                    R.string.sound_balance_speaker
+                },
+            )
+            SliderCard(
+                title = title,
+                note = stringResource(R.string.sound_slider_note),
+                value = balanceName(value),
+                at = stepFor(value),
+                usual = CENTER_STEP,
+                count = STEP_COUNT,
+                keys = stringResource(R.string.sound_slider_keys),
+                barWidth = 16.dp,
+                onKey = { pressed ->
+                    when (pressed) {
+                        Key.DirectionLeft -> onBalance(valueAt((stepFor(value) - 1).coerceIn(0, STEP_COUNT - 1)))
+                        Key.DirectionRight -> onBalance(valueAt((stepFor(value) + 1).coerceIn(0, STEP_COUNT - 1)))
+                        Key.DirectionCenter, Key.Enter -> onDone()
+                        else -> Unit
+                    }
+                },
+            )
+        }
     }
 }
 
@@ -143,9 +144,8 @@ private fun balanceName(value: Float): String = when {
     else -> stringResource(R.string.balance_right, percentOf(value))
 }
 
-/** How many percents the distance is: a step is a tenth of the way, so ten percents. */
-private fun percentOf(distance: Float): Int =
-    (distance / STEP_SIZE).roundToInt().coerceIn(0, CENTER_STEP) * STEP_PERCENT
+/** How many percents the distance is: one step is one percent. */
+private fun percentOf(distance: Float): Int = (distance / STEP_SIZE).roundToInt().coerceIn(0, CENTER_STEP)
 
 /** Where [value] sits on the steps: the step it is at, kept within them. */
 private fun stepFor(value: Float): Int = (value / STEP_SIZE).roundToInt().plus(CENTER_STEP).coerceIn(0, STEP_COUNT - 1)

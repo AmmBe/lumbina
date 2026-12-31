@@ -35,6 +35,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -199,7 +200,7 @@ internal fun SliderCard(
                 }
             }
             Arrow("▶") { onKey(Key.DirectionRight) }
-            Text(value, style = MaterialTheme.typography.titleMedium)
+            Value(value)
         }
         Text(
             keys,
@@ -234,3 +235,17 @@ private fun Arrow(glyph: String, onClick: () -> Unit) {
 }
 
 private val ARROW_TARGET = 48.dp
+
+/** The room the value keeps, so the card does not change width and jump as the value changes. */
+private val VALUE_WIDTH = 140.dp
+
+/** The value in words, in room enough for the longest of them. */
+@Composable
+private fun Value(value: String) {
+    Text(
+        value,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.width(VALUE_WIDTH),
+        textAlign = TextAlign.Center,
+    )
+}
